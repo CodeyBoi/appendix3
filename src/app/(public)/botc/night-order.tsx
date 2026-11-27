@@ -73,6 +73,9 @@ const NightOrder = ({
   const deadCharacters = players
     .filter((p) => !p.isAlive)
     .map((p) => p.characterId);
+  const vigormortisKilledMinions = players
+    .filter((p) => p.type() === 'minions' && p.reminders.some((r) => r.characterId === 'vigormortis' && r.message === 'Has ability'))
+    .map((p) => p.characterId);
   let nightOrder = showFirstNight
     ? allNightOrders.firstNight
     : allNightOrders.otherNights;
@@ -80,7 +83,7 @@ const NightOrder = ({
     nightOrder = nightOrder.filter(({ id }) => gameCharacters.includes(id));
   }
   if (!showDeadCharacters) {
-    nightOrder = nightOrder.filter(({ id }) => !deadCharacters.includes(id));
+    nightOrder = nightOrder.filter(({ id }) => !deadCharacters.includes(id) || vigormortisKilledMinions.includes(id));
   }
 
   return (
