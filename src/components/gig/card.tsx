@@ -18,6 +18,7 @@ type GigId = string;
 type Gig = PrismaGig & {
   type: { name: string; nameEn: string };
   hiddenFor: { corpsId: string }[];
+  allowedSections: { id: number; name: string }[];
   missingInstruments?: Record<string, number>;
 };
 
@@ -93,6 +94,8 @@ const GigCard = async ({
   }));
 
   const allowMaybe = !gig.signupEnd && [2, 3, 4].includes(gig.typeId);
+
+  const allowedSectionNames = gig.allowedSections.map((s) => s.name);
 
   return (
     <div className='rounded border shadow-md dark:border-neutral-800'>
@@ -190,6 +193,22 @@ const GigCard = async ({
             ? lang(gig.description, gig.englishDescription)
             : gig.description}
         </div>
+        {gig.allowedSections.length > 0 && (
+          <div className='text-xs font-light text-neutral-500'>
+            {lang(
+              `Detta evenemang syns bara för ${allowedSectionNames
+                .slice(0, -1)
+                .join(', ')}${allowedSectionNames.length >= 2 ? ' och ' : ''}${
+                allowedSectionNames[allowedSectionNames.length - 1]
+              }`,
+              `This event is only visible to ${allowedSectionNames
+                .slice(0, -1)
+                .join(', ')}${allowedSectionNames.length >= 2 ? ', and' : ''}${
+                allowedSectionNames[allowedSectionNames.length - 1]
+              }`,
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -123,10 +123,6 @@ const GigForm = ({ gig, gigTypes, sections }: GigFormProps) => {
       allowedSections: values.allowedSections.map((s) => parseInt(s)),
     };
 
-    console.log(JSON.stringify(values, undefined, 4));
-    console.log(values.allowedSections);
-    console.log(typeof values.allowedSections);
-
     if (newGig) {
       mutation.mutate(data);
     } else {
@@ -238,18 +234,26 @@ const GigForm = ({ gig, gigTypes, sections }: GigFormProps) => {
             description='Lämna tom för att inte visa kryssruta'
             {...form.getInputProps('checkbox2')}
           />
-          <MultiSelect
-            placeholder='Välj sektioner...'
-            className='outline-none focus-visible:outline-none'
-            options={sections.map((section) => ({
-              label: section.label,
-              value: section.value.toString(),
-            }))}
-            defaultValue={
-              gig?.allowedSections.map((s) => s.id.toString()) ?? []
-            }
-            {...form.getInputProps('allowedSections')}
-          />
+          <div className='col-span-1 md:col-span-2'>
+            <div className='flex flex-col gap-2'>
+              <MultiSelect
+                placeholder='Visa enbart för...'
+                className='outline-none focus-visible:outline-none'
+                options={sections.map((section) => ({
+                  label: section.label,
+                  value: section.value.toString(),
+                }))}
+                defaultValue={
+                  gig?.allowedSections.map((s) => s.id.toString()) ?? []
+                }
+                {...form.getInputProps('allowedSections')}
+              />
+              <span className='-mt-1 text-xs leading-6 tracking-tight text-neutral-500'>
+                Visar enbart spelningen för dessa sektioner. Om detta fältet är
+                tomt visas spelningen för alla.
+              </span>
+            </div>
+          </div>
           <div className='col-span-1 flex flex-col focus-visible:ring-red-600 md:col-span-2'>
             {hideFor ? (
               <>

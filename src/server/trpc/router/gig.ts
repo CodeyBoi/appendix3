@@ -250,6 +250,12 @@ export const gigRouter = router({
                         },
                       },
                     },
+                    {
+                      // Stops hiding gig if it's in the past
+                      date: {
+                        lt: dayjs().startOf('day').toDate(),
+                      },
+                    },
                   ],
                 },
               ],
@@ -265,6 +271,12 @@ export const gigRouter = router({
           hiddenFor: {
             select: {
               corpsId: true,
+            },
+          },
+          allowedSections: {
+            select: {
+              id: true,
+              name: true,
             },
           },
           signups: {

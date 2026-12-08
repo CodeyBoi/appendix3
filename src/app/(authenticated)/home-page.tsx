@@ -40,6 +40,7 @@ const makeGigList = async (currentDate: Date) => {
   const gigsByMonth = gigs.reduce<
     (Gig & { type: { name: string; nameEn: string } } & {
       hiddenFor: { corpsId: string }[];
+      allowedSections: { id: number; name: string }[];
     })[][]
   >((acc, gig) => {
     const month = gig.date.getMonth();
