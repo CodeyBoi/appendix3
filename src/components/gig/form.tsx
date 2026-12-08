@@ -21,8 +21,13 @@ import { lang } from 'utils/language';
 import { detailedName } from 'utils/corps';
 
 interface GigFormProps {
-  gig?: Gig & { type: { name: string } } & { hiddenFor: { corpsId: string }[] };
+  gig?: Gig & {
+    type: { name: string };
+    hiddenFor: { corpsId: string }[];
+    allowedSections: { id: number; name: string }[];
+  };
   gigTypes: string[];
+  sections: { label: string; value: number }[];
 }
 
 const initialValues = {
@@ -44,11 +49,12 @@ const initialValues = {
   checkbox1: '',
   checkbox2: '',
   hiddenFor: [] as string[],
+  allowedSections: [] as string[],
   sendAlert: true,
 };
 type FormValues = typeof initialValues;
 
-const GigForm = ({ gig, gigTypes }: GigFormProps) => {
+const GigForm = ({ gig, gigTypes, sections }: GigFormProps) => {
   const utils = trpc.useUtils();
   const newGig = !gig;
   const gigId = gig?.id ?? 'new';
@@ -74,6 +80,7 @@ const GigForm = ({ gig, gigTypes }: GigFormProps) => {
           ...gig,
           type: gig.type.name,
           hiddenFor: gig.hiddenFor.map((c) => c.corpsId),
+          allowedSections: gig.allowedSections.map((s) => s.id.toString()),
           sendAlert: true,
         },
     validate: {
@@ -113,7 +120,13 @@ const GigForm = ({ gig, gigTypes }: GigFormProps) => {
     const data = {
       ...values,
       hiddenFor: values.isPublic ? [] : values.hiddenFor,
+      allowedSections: values.allowedSections.map((s) => parseInt(s)),
     };
+
+    console.log(JSON.stringify(values, undefined, 4));
+    console.log(values.allowedSections);
+    console.log(typeof values.allowedSections);
+
     if (newGig) {
       mutation.mutate(data);
     } else {
@@ -224,6 +237,18 @@ const GigForm = ({ gig, gigTypes }: GigFormProps) => {
             label='Kryssruta 2'
             description='Lämna tom för att inte visa kryssruta'
             {...form.getInputProps('checkbox2')}
+          />
+          <MultiSelect
+            placeholder='Välj sektioner...'
+            className='outline-none focus-visible:outline-none'
+            options={sections.map((section) => ({
+              label: section.label,
+              value: section.value.toString(),
+            }))}
+            defaultValue={
+              gig?.allowedSections.map((s) => s.id.toString()) ?? []
+            }
+            {...form.getInputProps('')}
           />
           <div className='col-span-1 flex flex-col focus-visible:ring-red-600 md:col-span-2'>
             {hideFor ? (

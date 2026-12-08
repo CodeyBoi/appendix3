@@ -5,13 +5,20 @@ const AdminGig = async ({ params }: { params: { id: string } }) => {
   const gigId = params.id;
   const newGig = gigId === 'new';
 
-  const gig = await api.gig.getWithId.query({ gigId });
-  const gigTypes = (await api.gigType.getAll.query()).map((t) => t.name);
+  const [gig, gigTypes, sections] = await Promise.all([
+    api.gig.getWithId.query({ gigId }),
+    api.gigType.getAll.query(),
+    api.section.getSections.query(),
+  ]);
 
   return (
     <div className='flex flex-col gap-2'>
       {newGig ? <h2>Skapa spelning</h2> : <h2>Uppdatera spelning</h2>}
-      <GigForm gig={gig ?? undefined} gigTypes={gigTypes} />
+      <GigForm
+        gig={gig ?? undefined}
+        gigTypes={gigTypes.map((t) => t.name)}
+        sections={sections.map((s) => ({ label: s.name, value: s.id }))}
+      />
     </div>
   );
 };

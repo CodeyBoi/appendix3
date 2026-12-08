@@ -8,6 +8,7 @@ import {
 } from '../trpc';
 import * as ics from 'ics';
 import { getGigCalenderDates } from 'utils/date';
+import { Prisma } from '@prisma/client';
 
 interface Gig {
   id: string;
@@ -146,6 +147,12 @@ export const gigRouter = router({
               corpsId: true,
             },
           },
+          allowedSections: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
         },
         where: {
           id: input.gigId,
@@ -164,25 +171,86 @@ export const gigRouter = router({
     .query(async ({ ctx, input }) => {
       const { startDate, endDate, dateOrder = 'asc' } = input;
       const corpsId = ctx.session?.user?.corps?.id;
-      const visibilityFilter =
+
+      const corpsPermissions = await ctx.prisma.permission.findMany({
+        where: {
+          OR: [
+            {
+              corpsii: {
+                some: {
+                  id: corpsId,
+                },
+              },
+            },
+            {
+              roles: {
+                some: {
+                  corpsii: {
+                    some: {
+                      id: corpsId,
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        },
+      });
+      const isGigAdmin =
+        corpsPermissions.find((p) => p.name === 'manageGigs') !== undefined;
+
+      const visibilityFilter: Prisma.GigWhereInput =
         corpsId === undefined
           ? {
               isPublic: true,
             }
+          : // Admins can still see all gigs
+          isGigAdmin
+          ? {}
           : {
-              OR: [
+              AND: [
                 {
-                  hiddenFor: {
-                    none: {
-                      corpsId,
+                  OR: [
+                    {
+                      hiddenFor: {
+                        none: {
+                          corpsId,
+                        },
+                      },
                     },
-                  },
+                    {
+                      // Stops hiding gig if it's in the past
+                      date: {
+                        lt: dayjs().startOf('day').toDate(),
+                      },
+                    },
+                  ],
                 },
                 {
-                  // Stops hiding gig if it's in the past
-                  date: {
-                    lt: dayjs().startOf('day').toDate(),
-                  },
+                  OR: [
+                    {
+                      // Everyone can view gigs where allowedSections has no entries
+                      allowedSections: {
+                        none: {},
+                      },
+                    },
+                    {
+                      // Otherwise, only show gig for corpsii who play at least one instrument in at least one allowed section
+                      allowedSections: {
+                        some: {
+                          instruments: {
+                            some: {
+                              corps: {
+                                some: {
+                                  corpsId,
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  ],
                 },
               ],
             };
@@ -285,22 +353,28 @@ export const gigRouter = router({
         checkbox1: z.string().optional(),
         checkbox2: z.string().optional(),
         hiddenFor: z.array(z.string()).optional(),
+        allowedSections: z.array(z.number()),
         sendAlert: z.boolean().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const { sendAlert = false, ...gigData } = input;
+      const { sendAlert = false, gigId, ...gigData } = input;
 
       await ctx.prisma.hiddenGig.deleteMany({
         where: {
-          gigId: gigData.gigId,
+          gigId,
         },
       });
-      const { gigId, ...data } = {
+      const data = {
         ...gigData,
         hiddenFor: {
           create: gigData.hiddenFor?.map((corpsId) => ({
             corpsId,
+          })),
+        },
+        allowedSections: {
+          connect: gigData.allowedSections.map((sectionId) => ({
+            id: sectionId,
           })),
         },
         type: {
