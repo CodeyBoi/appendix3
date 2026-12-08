@@ -248,7 +248,7 @@ const GigForm = ({ gig, gigTypes, sections }: GigFormProps) => {
             defaultValue={
               gig?.allowedSections.map((s) => s.id.toString()) ?? []
             }
-            {...form.getInputProps('')}
+            {...form.getInputProps('allowedSections')}
           />
           <div className='col-span-1 flex flex-col focus-visible:ring-red-600 md:col-span-2'>
             {hideFor ? (
