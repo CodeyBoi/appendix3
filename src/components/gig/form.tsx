@@ -235,7 +235,7 @@ const GigForm = ({ gig, gigTypes, sections }: GigFormProps) => {
             {...form.getInputProps('checkbox2')}
           />
           <div className='col-span-1 md:col-span-2'>
-            <div className='flex flex-col gap-2'>
+            <div className='flex flex-col'>
               <MultiSelect
                 placeholder='Visa enbart för...'
                 className='outline-none focus-visible:outline-none'

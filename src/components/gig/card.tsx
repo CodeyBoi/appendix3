@@ -95,7 +95,9 @@ const GigCard = async ({
 
   const allowMaybe = !gig.signupEnd && [2, 3, 4].includes(gig.typeId);
 
-  const allowedSectionNames = gig.allowedSections.map((s) => s.name);
+  const allowedSectionNames = gig.allowedSections.map((s) =>
+    s.name.toLocaleLowerCase(),
+  );
 
   return (
     <div className='rounded border shadow-md dark:border-neutral-800'>
@@ -194,18 +196,18 @@ const GigCard = async ({
             : gig.description}
         </div>
         {gig.allowedSections.length > 0 && (
-          <div className='text-xs font-light text-neutral-500'>
+          <div className='text-xs font-light italic text-neutral-500'>
             {lang(
               `Detta evenemang syns bara för ${allowedSectionNames
                 .slice(0, -1)
                 .join(', ')}${allowedSectionNames.length >= 2 ? ' och ' : ''}${
                 allowedSectionNames[allowedSectionNames.length - 1]
-              }`,
+              }.`,
               `This event is only visible to ${allowedSectionNames
                 .slice(0, -1)
                 .join(', ')}${allowedSectionNames.length >= 2 ? ', and' : ''}${
                 allowedSectionNames[allowedSectionNames.length - 1]
-              }`,
+              }.`,
             )}
           </div>
         )}
