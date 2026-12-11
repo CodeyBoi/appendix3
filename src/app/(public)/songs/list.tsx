@@ -4,7 +4,12 @@ import React, { Fragment, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import SongListEntry from './entry';
 import { api } from 'trpc/react';
-import { IconPin } from '@tabler/icons-react';
+import { IconMusicPlus, IconPin, IconSearch } from '@tabler/icons-react';
+import { useSearchParamsState } from 'hooks/use-search-params-state';
+import TextInput from 'components/input/text-input';
+import Tooltip from 'components/tooltip';
+import ActionIcon from 'components/input/action-icon';
+import { lang } from 'utils/language';
 
 export interface Song {
   id: string;
@@ -72,6 +77,13 @@ const genSongList = (songs: ReturnType<typeof filterSongs>) => {
 const SongList = ({ pinnedSongs: pinnedSongsProp }: SongListProps) => {
   const router = useRouter();
 
+  const searchParams = useSearchParams();
+  const [search, setSearch] = useSearchParamsState(
+    'search',
+    searchParams?.get('search') ?? '',
+    true,
+  );
+
   const { data: pinnedSongs, refetch: refetchPinnedSongs } =
     api.song.getPinned.useQuery(undefined, { initialData: pinnedSongsProp });
 
@@ -92,10 +104,25 @@ const SongList = ({ pinnedSongs: pinnedSongsProp }: SongListProps) => {
     };
   }, []);
 
-  const searchParams = useSearchParams();
-  const search = searchParams?.get('search') ?? '';
   return (
     <div className='flex flex-col divide-y divide-solid text-base dark:divide-neutral-700'>
+      <div className='fixed left-0 top-0 mt-14 w-full max-w-lg px-6 py-2 lg:ml-72 lg:px-8'>
+        <div className='flex items-center justify-between gap-4'>
+          <div className='grow bg-white dark:bg-darkBg'>
+            <TextInput
+              label={lang('Sök...', 'Search...')}
+              icon={<IconSearch />}
+              value={search}
+              onChange={setSearch}
+            />
+          </div>
+          <Tooltip position='bottom' text={lang('Skapa sång', 'Create song')}>
+            <ActionIcon href='/admin/songs/new' variant='subtle'>
+              <IconMusicPlus />
+            </ActionIcon>
+          </Tooltip>
+        </div>
+      </div>
       {pinnedSongs.length > 0 && (
         <>
           <div className='py-2 pl-3'>
