@@ -24,8 +24,7 @@ interface Corps {
   bNumber: number | null;
   contactURL: string | null;
   points: number;
-  firstGigDate: Date | undefined;
-  firstRehearsalDate: Date | undefined;
+  joinedAt: Date | null;
   instruments: Instrument[];
   roles: Role[];
 }
@@ -65,15 +64,8 @@ const PositionInfobox = ({ corps }: CorpsInfoboxProps) => {
       ? corpsNameTemp.slice(0, 25) + corpsNameTemp.slice(25).replace(' ', '\n')
       : corpsNameTemp;
 
-  const {
-    nickName,
-    pronouns,
-    contactURL,
-    points,
-    firstGigDate,
-    firstRehearsalDate,
-    instruments,
-  } = corps;
+  const { nickName, pronouns, contactURL, points, joinedAt, instruments } =
+    corps;
 
   const mainInstrument =
     instruments.find((i) => i.isMainInstrument)?.instrument.name ?? '';
@@ -87,12 +79,6 @@ const PositionInfobox = ({ corps }: CorpsInfoboxProps) => {
   const isPlayingOtherInstrument = !otherInstruments.some((i) =>
     beingPrefixes.includes(i.toLowerCase()),
   );
-
-  const joinedAt =
-    (firstGigDate?.getTime() ?? Number.MAX_VALUE) <
-    (firstRehearsalDate?.getTime() ?? Number.MAX_VALUE)
-      ? firstGigDate
-      : firstRehearsalDate;
 
   const joinedMsg = `Gick med i corpset den ${joinedAt?.getDate()} ${joinedAt?.toLocaleDateString(
     'sv',

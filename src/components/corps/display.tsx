@@ -24,7 +24,7 @@ interface Corps {
   number: number | null;
   numberMarker: string | null;
   bNumber: number | null;
-  joinedAt?: Date;
+  joinedAt?: Date | null;
 }
 
 interface CorpsDisplayProps {
