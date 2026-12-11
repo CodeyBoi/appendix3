@@ -65,7 +65,7 @@ model VerifiedToken {
 }
 
 model Corps {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   number       Int?
   numberMarker String?
   bNumber      Int?
@@ -73,13 +73,14 @@ model Corps {
   lastName     String
   nickName     String?
   pronouns     String?
-  isActive     Boolean  @default(true)
-  userId       String   @unique
-  colorScheme  String   @default("light")
-  language     String   @default("sv")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  isActive     Boolean   @default(true)
+  userId       String    @unique
+  colorScheme  String    @default("light")
+  language     String    @default("sv")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
   contactURL   String?
+  joinedAt     DateTime? @db.Date
 
   roles              Role[]
   permissions        Permission[]

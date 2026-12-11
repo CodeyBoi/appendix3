@@ -60,7 +60,8 @@ export const isPrideMonth = (date: Date) => date.getMonth() === 5;
 
 export const isJuly = (date: Date) => date.getMonth() === 6;
 
-export const isChristmas = (date: Date) => date.getMonth() === 11;
+export const isChristmas = (date: Date) =>
+  date.getMonth() === 11 && date.getDate() == 24;
 
 export const isAppendixBirthday = (date: Date) =>
   date.getMonth() === 0 && date.getDate() === 17;

@@ -194,8 +194,7 @@ const CorpsInfobox = ({
     pronouns,
     number,
     points,
-    firstGigDate,
-    firstRehearsalDate,
+    joinedAt,
     lastSeenAt,
     givenNicknames,
   } = corps;
@@ -211,12 +210,6 @@ const CorpsInfobox = ({
   const isPlayingOtherInstrument = !otherInstruments.some((i) =>
     BEING_PREFIXES.includes(i.toLowerCase()),
   );
-
-  const joinedAt =
-    (firstGigDate?.getTime() ?? Number.MAX_VALUE) <
-    (firstRehearsalDate?.getTime() ?? Number.MAX_VALUE)
-      ? firstGigDate
-      : firstRehearsalDate;
 
   const joinedMsg = joinedAt
     ? language === 'sv'

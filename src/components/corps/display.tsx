@@ -24,7 +24,7 @@ interface Corps {
   number: number | null;
   numberMarker: string | null;
   bNumber: number | null;
-  corpsBirthday?: Date;
+  joinedAt?: Date;
 }
 
 interface CorpsDisplayProps {
@@ -55,9 +55,9 @@ const CorpsDisplay = ({
   const [open, setOpen] = useState(false);
   const [queryActive, setQueryActive] = useState(false);
   const isBirthday =
-    corps.corpsBirthday &&
-    corps.corpsBirthday.getDate() === currentDate.getDate() &&
-    corps.corpsBirthday.getMonth() === currentDate.getMonth();
+    corps.joinedAt &&
+    corps.joinedAt.getDate() === currentDate.getDate() &&
+    corps.joinedAt.getMonth() === currentDate.getMonth();
   return (
     <Popover
       position='bottom-right'

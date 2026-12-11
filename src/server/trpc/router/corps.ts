@@ -209,8 +209,7 @@ export const corpsRouter = router({
         return null;
       }
 
-      // Return max value of two nullable dates
-      const getLastSeenAt = (date1?: Date, date2?: Date) => {
+      const getMaxDate = (date1?: Date, date2?: Date) => {
         if (!date1) {
           return date2 ?? null;
         } else if (!date2) {
@@ -223,14 +222,39 @@ export const corpsRouter = router({
       const lastSeenGig = lastSeenAtResult?.gigSignups[0]?.gig.date;
       const lastSeenRehearsal = lastSeenAtResult?.rehearsals[0]?.rehearsal.date;
 
+      // Return min value of two nullable dates
+      const getMinDate = (date1?: Date, date2?: Date) => {
+        if (!date1) {
+          return date2 ?? null;
+        } else if (!date2) {
+          return date1;
+        } else {
+          return date1 < date2 ? date1 : date2;
+        }
+      };
+
+      // Calculate and update when corps joined if not already set
+      const firstGigDate = corps.gigSignups[0]?.gig.date;
+      const firstRehearsalDate = corps.rehearsals[0]?.rehearsal.date;
+      const joinedAt = getMinDate(firstGigDate, firstRehearsalDate);
+      if (!corps.joinedAt && joinedAt) {
+        await ctx.prisma.corps.update({
+          where: {
+            id: corps.id,
+          },
+          data: {
+            joinedAt,
+          },
+        });
+      }
+
       return {
         ...corps,
         gigSignups: undefined,
         rehearsals: undefined,
-        firstGigDate: corps.gigSignups[0]?.gig.date,
-        firstRehearsalDate: corps.rehearsals[0]?.rehearsal.date,
         points: points._sum.points ?? 0,
-        lastSeenAt: getLastSeenAt(lastSeenGig, lastSeenRehearsal),
+        lastSeenAt: getMaxDate(lastSeenGig, lastSeenRehearsal),
+        joinedAt,
       };
     }),
 
@@ -632,14 +656,20 @@ export const corpsRouter = router({
 
   getPoints: protectedProcedure.query(async ({ ctx }) => {
     const corpsId = ctx.session.user.corps.id;
-    const pointsQuery = await ctx.prisma.$queryRaw<{ points: number }[]>`
-        SELECT SUM(points) AS points
-        FROM GigSignup
-        JOIN Gig ON Gig.id = GigSignup.gigId
-        WHERE attended = true
-        AND corpsId = ${corpsId}
-      `;
-    return pointsQuery[0]?.points ?? 0;
+    const pointsQuery = await ctx.prisma.gig.aggregate({
+      _sum: {
+        points: true,
+      },
+      where: {
+        signups: {
+          some: {
+            corpsId,
+            attended: true,
+          },
+        },
+      },
+    });
+    return pointsQuery._sum.points;
   }),
 
   setColorScheme: protectedProcedure

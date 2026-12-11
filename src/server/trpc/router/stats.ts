@@ -50,6 +50,7 @@ export const statsRouter = router({
         firstName: string;
         lastName: string;
         nickName: string | null;
+        joinedAt: Date | null;
         gigsAttended: number;
         positiveGigsAttended: number;
         maxPossibleGigs: number;
@@ -64,6 +65,7 @@ export const statsRouter = router({
           firstName,
           lastName,
           nickName,
+          joinedAt,
           SUM(CASE WHEN attended THEN points ELSE 0 END) AS gigsAttended,
           SUM(CASE WHEN attended AND Gig.countsPositively THEN points ELSE 0 END) AS positiveGigsAttended,
           SUM(

@@ -526,6 +526,7 @@ export const gigRouter = router({
               number: true,
               numberMarker: true,
               bNumber: true,
+              joinedAt: true,
             },
           },
           status: {
