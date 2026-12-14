@@ -601,6 +601,35 @@ export const gigRouter = router({
         instrument = input.instrument;
       }
 
+      if (input.status === 'Ja') {
+        // Check if there is a signup limit, and in that case check if there are any spots left
+        const gig = await ctx.prisma.gig.findUniqueOrThrow({
+          where: {
+            id: input.gigId,
+          },
+          select: {
+            maxSignups: true,
+          },
+        });
+
+        if (gig.maxSignups !== null) {
+          const gigSignups = await ctx.prisma.gigSignup.count({
+            where: {
+              gigId: input.gigId,
+              status: {
+                value: 'Ja',
+              },
+            },
+            select: {
+              corpsId: true,
+            },
+          });
+          if (gigSignups.corpsId >= gig.maxSignups) {
+            throw new Error('Tried to signup with no spots left');
+          }
+        }
+      }
+
       return ctx.prisma.gigSignup.upsert({
         where: {
           corpsId_gigId: {
