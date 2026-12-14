@@ -60,7 +60,7 @@ const GigList = async ({ year, tab }: GigListProps) => {
                 {gig.date.toLocaleString(corps.language, { month: 'long' })}
               </h3>
             )}
-            <Link href={`/gig/${gig.id}`} key={gig.id}>
+            <Link href={`/gig/${gig.id}`} prefetch={false}>
               <div className='flex cursor-pointer items-start gap-2 py-1 pl-2 hover:bg-red-300/5'>
                 <div className='w-6 shrink-0 text-right'>
                   {gigDate.toString() + ':' + numberSuffix(gigDate)}
